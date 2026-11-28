@@ -21,7 +21,7 @@ env:
   CARGO_INCREMENTAL: "0"
 
 jobs:
-    packages:
+  packages:
     name: Packages (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -52,6 +52,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg xvfb xauth libxtst6
 
+      - name: Install ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+
+      - name: Install ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+        
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm test
